@@ -1,0 +1,243 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define TAMANHO_TABULEIRO 10
+#define AGUA '~'
+#define NAVIO 'N'
+#define ATAQUE_AGUA 'O'
+#define ATAQUE_NAVIO 'X'
+#define HABILIDADE '*'
+
+// Protótipos das funções
+void inicializarTabuleiro(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]);
+void exibirTabuleiro(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]);
+void posicionarNavios(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int quantidade);
+void aplicarHabilidadeCone(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y, int direcao);
+void aplicarHabilidadeCruz(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y, int alcance);
+void aplicarHabilidadeOctaedro(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y, int alcance);
+void executarAtaque(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y);
+int verificarVitoria(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]);
+
+int main() {
+    char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO];
+    int opcao, x, y, direcao, alcance;
+    
+    srand(time(NULL)); // Inicializar semente para números aleatórios
+    
+    printf("=== BATALHA NAVAL COM HABILIDADES ESPECIAIS ===\n");
+    
+    // Inicializar tabuleiro
+    inicializarTabuleiro(tabuleiro);
+    
+    // Posicionar navios aleatoriamente
+    posicionarNavios(tabuleiro, 10);
+    
+    do {
+        printf("\n=== MENU ===\n");
+        printf("1. Exibir tabuleiro\n");
+        printf("2. Executar ataque\n");
+        printf("3. Habilidade especial - Cone\n");
+        printf("4. Habilidade especial - Cruz\n");
+        printf("5. Habilidade especial - Octaedro\n");
+        printf("6. Verificar vitória\n");
+        printf("0. Sair\n");
+        printf("Escolha uma opção: ");
+        scanf("%d", &opcao);
+        
+        switch(opcao) {
+            case 1:
+                exibirTabuleiro(tabuleiro);
+                break;
+            case 2:
+                printf("Digite as coordenadas do ataque (x y): ");
+                scanf("%d %d", &x, &y);
+                if (x >= 0 && x < TAMANHO_TABULEIRO && y >= 0 && y < TAMANHO_TABULEIRO) {
+                    executarAtaque(tabuleiro, x, y);
+                } else {
+                    printf("Coordenadas inválidas!\n");
+                }
+                break;
+            case 3:
+                printf("Habilidade Cone - Digite as coordenadas (x y) e direção (0-3): ");
+                scanf("%d %d %d", &x, &y, &direcao);
+                if (x >= 0 && x < TAMANHO_TABULEIRO && y >= 0 && y < TAMANHO_TABULEIRO && direcao >= 0 && direcao <= 3) {
+                    aplicarHabilidadeCone(tabuleiro, x, y, direcao);
+                } else {
+                    printf("Parâmetros inválidos!\n");
+                }
+                break;
+            case 4:
+                printf("Habilidade Cruz - Digite as coordenadas (x y) e alcance: ");
+                scanf("%d %d %d", &x, &y, &alcance);
+                if (x >= 0 && x < TAMANHO_TABULEIRO && y >= 0 && y < TAMANHO_TABULEIRO && alcance > 0) {
+                    aplicarHabilidadeCruz(tabuleiro, x, y, alcance);
+                } else {
+                    printf("Parâmetros inválidos!\n");
+                }
+                break;
+            case 5:
+                printf("Habilidade Octaedro - Digite as coordenadas (x y) e alcance: ");
+                scanf("%d %d %d", &x, &y, &alcance);
+                if (x >= 0 && x < TAMANHO_TABULEIRO && y >= 0 && y < TAMANHO_TABULEIRO && alcance > 0) {
+                    aplicarHabilidadeOctaedro(tabuleiro, x, y, alcance);
+                } else {
+                    printf("Parâmetros inválidos!\n");
+                }
+                break;
+            case 6:
+                if (verificarVitoria(tabuleiro)) {
+                    printf("Parabéns! Todos os navios foram destruídos!\n");
+                } else {
+                    printf("Ainda há navios restantes.\n");
+                }
+                break;
+            case 0:
+                printf("Encerrando o jogo...\n");
+                break;
+            default:
+                printf("Opção inválida!\n");
+        }
+    } while (opcao != 0);
+    
+    return 0;
+}
+
+void inicializarTabuleiro(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]) {
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+            tabuleiro[i][j] = AGUA;
+        }
+    }
+}
+
+void exibirTabuleiro(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]) {
+    printf("\n  ");
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        printf("%d ", i);
+    }
+    printf("\n");
+    
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        printf("%d ", i);
+        for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+            printf("%c ", tabuleiro[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+void posicionarNavios(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int quantidade) {
+    int x, y;
+    
+    for (int i = 0; i < quantidade; i++) {
+        do {
+            x = rand() % TAMANHO_TABULEIRO;
+            y = rand() % TAMANHO_TABULEIRO;
+        } while (tabuleiro[x][y] != AGUA);
+        
+        tabuleiro[x][y] = NAVIO;
+    }
+    
+    printf("%d navios posicionados aleatoriamente no tabuleiro.\n", quantidade);
+}
+
+void executarAtaque(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y) {
+    if (tabuleiro[x][y] == NAVIO) {
+        printf("Acertou um navio em (%d, %d)!\n", x, y);
+        tabuleiro[x][y] = ATAQUE_NAVIO;
+    } else if (tabuleiro[x][y] == AGUA) {
+        printf("Água em (%d, %d).\n", x, y);
+        tabuleiro[x][y] = ATAQUE_AGUA;
+    } else {
+        printf("Posição já atacada anteriormente.\n");
+    }
+}
+
+void aplicarHabilidadeCone(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y, int direcao) {
+    printf("Aplicando habilidade Cone em (%d, %d) com direção %d\n", x, y, direcao);
+    
+    // Aplicar efeito no ponto central
+    if (tabuleiro[x][y] == NAVIO) {
+        tabuleiro[x][y] = HABILIDADE;
+        printf("Navio atingido no centro!\n");
+    } else if (tabuleiro[x][y] == AGUA) {
+        tabuleiro[x][y] = HABILIDADE;
+    }
+    
+    // Aplicar efeito em formato de cone baseado na direção
+    for (int i = 1; i <= 3; i++) {
+        switch(direcao) {
+            case 0: // Norte
+                if (x - i >= 0 && y - i >= 0) aplicarAtaque(tabuleiro, x - i, y - i);
+                if (x - i >= 0) aplicarAtaque(tabuleiro, x - i, y);
+                if (x - i >= 0 && y + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x - i, y + i);
+                break;
+            case 1: // Leste
+                if (y + i < TAMANHO_TABULEIRO && x - i >= 0) aplicarAtaque(tabuleiro, x - i, y + i);
+                if (y + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x, y + i);
+                if (y + i < TAMANHO_TABULEIRO && x + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x + i, y + i);
+                break;
+            case 2: // Sul
+                if (x + i < TAMANHO_TABULEIRO && y - i >= 0) aplicarAtaque(tabuleiro, x + i, y - i);
+                if (x + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x + i, y);
+                if (x + i < TAMANHO_TABULEIRO && y + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x + i, y + i);
+                break;
+            case 3: // Oeste
+                if (y - i >= 0 && x - i >= 0) aplicarAtaque(tabuleiro, x - i, y - i);
+                if (y - i >= 0) aplicarAtaque(tabuleiro, x, y - i);
+                if (y - i >= 0 && x + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x + i, y - i);
+                break;
+        }
+    }
+}
+
+void aplicarAtaque(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y) {
+    if (tabuleiro[x][y] == NAVIO) {
+        printf("Navio atingido em (%d, %d)!\n", x, y);
+        tabuleiro[x][y] = HABILIDADE;
+    } else if (tabuleiro[x][y] == AGUA) {
+        tabuleiro[x][y] = HABILIDADE;
+    }
+}
+
+void aplicarHabilidadeCruz(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y, int alcance) {
+    printf("Aplicando habilidade Cruz em (%d, %d) com alcance %d\n", x, y, alcance);
+    
+    // Aplicar efeito no ponto central
+    aplicarAtaque(tabuleiro, x, y);
+    
+    // Aplicar efeito em forma de cruz
+    for (int i = 1; i <= alcance; i++) {
+        if (x - i >= 0) aplicarAtaque(tabuleiro, x - i, y); // Norte
+        if (x + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x + i, y); // Sul
+        if (y - i >= 0) aplicarAtaque(tabuleiro, x, y - i); // Oeste
+        if (y + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x, y + i); // Leste
+    }
+}
+
+void aplicarHabilidadeOctaedro(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int x, int y, int alcance) {
+    printf("Aplicando habilidade Octaedro em (%d, %d) com alcance %d\n", x, y, alcance);
+    
+    
+    aplicarAtaque(tabuleiro, x, y);
+    
+
+    for (int i = 1; i <= alcance; i++) {
+        if (x - i >= 0 && y - i >= 0) aplicarAtaque(tabuleiro, x - i, y - i); // Noroeste
+        if (x - i >= 0 && y + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x - i, y + i); // Nordeste
+        if (x + i < TAMANHO_TABULEIRO && y - i >= 0) aplicarAtaque(tabuleiro, x + i, y - i); // Sudoeste
+        if (x + i < TAMANHO_TABULEIRO && y + i < TAMANHO_TABULEIRO) aplicarAtaque(tabuleiro, x + i, y + i); // Sudeste
+    }
+}
+
+int verificarVitoria(char tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]) {
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+            if (tabuleiro[i][j] == NAVIO) {
+                return 0;
+            }
+        }
+    }
+    return 1; // Todos os navios foram elimindados
+}
